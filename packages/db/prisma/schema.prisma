@@ -1,0 +1,538 @@
+// Data model: BUILD_PLAN §15. Conventions (ADR-011, golden rule 1):
+//   - raw token / wei amounts: Decimal @db.Decimal(78, 0)   (uint256 fits; never Float)
+//   - USD figures:            Decimal @db.Decimal(38, 18)  (display/reporting only, never decides execution)
+//   - addresses lowercase:    @db.VarChar(42); tx hashes @db.VarChar(66)
+//   - every profit figure carries its ResultKind (golden rule 3)
+// Enum values must match packages/shared/src/enums.ts (checked by src/schema.test.ts).
+// Connection URL lives in prisma.config.ts (Prisma 7), not here.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── enums ─────────────────────────────
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ChainFamily {
+  EVM
+}
+
+enum DexType {
+  UNISWAP_V2
+  UNISWAP_V3
+  CURVE
+  BALANCER
+}
+
+enum PoolType {
+  CONSTANT_PRODUCT
+  CONCENTRATED_LIQUIDITY
+  STABLE
+  WEIGHTED
+}
+
+enum OpportunityType {
+  SIMPLE
+  TRIANGULAR
+  MULTI_HOP
+}
+
+enum OpportunityStatus {
+  ACTIVE
+  EXECUTING
+  EXECUTED
+  EXPIRED
+  INVALIDATED
+}
+
+enum ResultKind {
+  ESTIMATED
+  SIMULATED
+  REALIZED
+  DEMO
+}
+
+enum ExecutionMode {
+  MANUAL
+  SEMI_AUTO
+  AUTOMATED
+}
+
+enum FundingMode {
+  USER
+  INTERNAL
+  FLASH_BALANCER
+  FLASH_AAVE
+}
+
+enum ExecutionStatus {
+  PENDING_SIGNATURE
+  SUBMITTED
+  CONFIRMED
+  REVERTED
+  DROPPED
+  FAILED
+}
+
+enum StrategyStatus {
+  ACTIVE
+  PAUSED
+  STOPPED
+}
+
+enum TxStatus {
+  PENDING
+  CONFIRMED
+  REVERTED
+  DROPPED
+}
+
+enum SubmittedVia {
+  PUBLIC
+  PRIVATE
+}
+
+enum ActorType {
+  USER
+  SYSTEM
+  ADMIN
+}
+
+// ───────────────────────────── identity ─────────────────────────────
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  wallets       Wallet[]
+  strategies    TradingStrategy[]
+  executions    TradeExecution[]
+  notifications Notification[]
+  apiKeys       ApiKey[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @db.Uuid
+  address     String      @unique @db.VarChar(42)
+  chainFamily ChainFamily @default(EVM)
+  isPrimary   Boolean     @default(false)
+  lastLoginAt DateTime?
+  createdAt   DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("wallets")
+}
+
+// ───────────────────────────── registry & market data ─────────────────────────────
+
+/// id = chainId. Rows are upserted from packages/config/networks by the seed (P1.7).
+model Network {
+  id           Int      @id
+  key          String   @unique
+  name         String
+  nativeSymbol String
+  isActive     Boolean  @default(true)
+  /// Snapshot of the registry JSON (gas model, flash-loan providers, …) at seed time.
+  config       Json
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tokens        Token[]
+  dexes         Dex[]
+  pools         Pool[]
+  opportunities ArbitrageOpportunity[]
+  transactions  Transaction[]
+  gasEstimates  GasEstimate[]
+
+  @@map("networks")
+}
+
+model Token {
+  id            String   @id @default(uuid()) @db.Uuid
+  networkId     Int
+  address       String   @db.VarChar(42)
+  symbol        String
+  decimals      Int
+  isAllowlisted Boolean  @default(false)
+  riskFlags     Json     @default("{}")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  network          Network                @relation(fields: [networkId], references: [id])
+  poolsAsToken0    Pool[]                 @relation("PoolToken0")
+  poolsAsToken1    Pool[]                 @relation("PoolToken1")
+  opportunityStart ArbitrageOpportunity[]
+  routeTokenIn     ArbitrageRoute[]       @relation("RouteTokenIn")
+  routeTokenOut    ArbitrageRoute[]       @relation("RouteTokenOut")
+
+  @@unique([networkId, address])
+  @@map("tokens")
+}
+
+model Dex {
+  id        String   @id @default(uuid()) @db.Uuid
+  networkId Int
+  key       String
+  type      DexType
+  factory   String   @db.VarChar(42)
+  router    String?  @db.VarChar(42)
+  quoter    String?  @db.VarChar(42)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  network Network          @relation(fields: [networkId], references: [id])
+  pools   Pool[]
+  routes  ArbitrageRoute[]
+
+  @@unique([networkId, key])
+  @@map("dexes")
+}
+
+model Pool {
+  id           String   @id @default(uuid()) @db.Uuid
+  dexId        String   @db.Uuid
+  networkId    Int
+  address      String   @db.VarChar(42)
+  token0Id     String   @db.Uuid
+  token1Id     String   @db.Uuid
+  /// Swap fee in bps for display/filtering (V2: 30). Not used for math: V3 math uses feePips.
+  feeBps       Int
+  /// V3 fee in hundredths of a bip (500 = 0.05%); null for V2.
+  feePips      Int?
+  /// V3 tick spacing, read from the pool at discovery; null for V2.
+  tickSpacing  Int?
+  poolType     PoolType
+  isValidated  Boolean  @default(false)
+  /// ADR-015: placeholder pools behind demo opportunities. The engine and executor ignore them.
+  isDemo       Boolean  @default(false)
+  createdBlock BigInt?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  dex       Dex              @relation(fields: [dexId], references: [id])
+  network   Network          @relation(fields: [networkId], references: [id])
+  token0    Token            @relation("PoolToken0", fields: [token0Id], references: [id])
+  token1    Token            @relation("PoolToken1", fields: [token1Id], references: [id])
+  snapshots PoolSnapshot[]
+  routes    ArbitrageRoute[]
+
+  @@unique([networkId, address])
+  @@index([token0Id, token1Id])
+  @@map("pools")
+}
+
+/// High-volume time series. Consider partitioning by month once it grows (Phase 7).
+model PoolSnapshot {
+  id           String   @id @default(uuid()) @db.Uuid
+  poolId       String   @db.Uuid
+  blockNumber  BigInt
+  reserve0     Decimal? @db.Decimal(78, 0)
+  reserve1     Decimal? @db.Decimal(78, 0)
+  sqrtPriceX96 Decimal? @db.Decimal(78, 0)
+  liquidity    Decimal? @db.Decimal(78, 0)
+  tick         Int?
+  liquidityUsd Decimal? @db.Decimal(38, 18)
+  ts           DateTime @default(now())
+
+  pool Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+
+  @@index([poolId, blockNumber(sort: Desc)])
+  @@map("pool_snapshots")
+}
+
+model GasEstimate {
+  id            String   @id @default(uuid()) @db.Uuid
+  networkId     Int
+  /// wei
+  baseFee       Decimal  @db.Decimal(78, 0)
+  /// wei
+  priorityFee   Decimal  @db.Decimal(78, 0)
+  /// wei, L2s only (gas.l1DataFee != none)
+  l1FeeEstimate Decimal? @db.Decimal(78, 0)
+  blockNumber   BigInt
+  ts            DateTime @default(now())
+
+  network Network @relation(fields: [networkId], references: [id])
+
+  @@index([networkId, ts])
+  @@map("gas_estimates")
+}
+
+// ───────────────────────────── opportunities ─────────────────────────────
+
+model ArbitrageOpportunity {
+  id             String            @id @default(uuid()) @db.Uuid
+  networkId      Int
+  type           OpportunityType
+  startTokenId   String            @db.Uuid
+  amountIn       Decimal           @db.Decimal(78, 0)
+  expectedOut    Decimal           @db.Decimal(78, 0)
+  grossProfit    Decimal           @db.Decimal(78, 0)
+  gasCostNative  Decimal           @db.Decimal(78, 0)
+  gasCostUsd     Decimal?          @db.Decimal(38, 18)
+  flashLoanFee   Decimal           @default(0) @db.Decimal(78, 0)
+  /// Can be negative (an opportunity that stopped being profitable). Start-token base units.
+  netProfit      Decimal           @db.Decimal(78, 0)
+  netProfitUsd   Decimal?          @db.Decimal(38, 18)
+  profitBps      Int
+  slippageBps    Int
+  priceImpactBps Int
+  riskScore      Int
+  /// Per-cost breakdown shown in the UI (amounts as decimal strings).
+  breakdown      Json
+  blockNumber    BigInt
+  /// Engine route identity (rotation-invariant pool path). An ACTIVE row is updated in place while
+  /// the same route stays profitable, instead of a new row every block. Null for demo rows.
+  routeKey       String?           @db.VarChar(512)
+  status         OpportunityStatus @default(ACTIVE)
+  /// ESTIMATED from the engine, SIMULATED after eth_call, DEMO for seeded data (never REALIZED here).
+  resultKind     ResultKind        @default(ESTIMATED)
+  /// ADR-015: demo rows are flagged AND labeled; refused when APP_ENV=production.
+  isDemo         Boolean           @default(false)
+  detectedAt     DateTime          @default(now())
+  expiresAt      DateTime
+
+  network    Network          @relation(fields: [networkId], references: [id])
+  startToken Token            @relation(fields: [startTokenId], references: [id])
+  routes     ArbitrageRoute[]
+  executions TradeExecution[]
+
+  @@index([networkId, status, netProfitUsd(sort: Desc)])
+  @@index([networkId, routeKey, status])
+  @@index([detectedAt])
+  @@map("arbitrage_opportunities")
+}
+
+model ArbitrageRoute {
+  id            String  @id @default(uuid()) @db.Uuid
+  opportunityId String  @db.Uuid
+  hopIndex      Int
+  poolId        String  @db.Uuid
+  dexId         String  @db.Uuid
+  tokenInId     String  @db.Uuid
+  tokenOutId    String  @db.Uuid
+  amountIn      Decimal @db.Decimal(78, 0)
+  expectedOut   Decimal @db.Decimal(78, 0)
+  minOut        Decimal @db.Decimal(78, 0)
+  feeBps        Int
+
+  opportunity ArbitrageOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  pool        Pool                 @relation(fields: [poolId], references: [id])
+  dex         Dex                  @relation(fields: [dexId], references: [id])
+  tokenIn     Token                @relation("RouteTokenIn", fields: [tokenInId], references: [id])
+  tokenOut    Token                @relation("RouteTokenOut", fields: [tokenOutId], references: [id])
+
+  @@unique([opportunityId, hopIndex])
+  @@map("arbitrage_routes")
+}
+
+// ───────────────────────────── strategies & execution ─────────────────────────────
+
+model TradingStrategy {
+  id              String         @id @default(uuid()) @db.Uuid
+  userId          String         @db.Uuid
+  name            String
+  mode            ExecutionMode
+  status          StrategyStatus @default(PAUSED)
+  /// User's own ArbExecutor (ADR-010); null until deployed.
+  executorAddress String?        @db.VarChar(42)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user           User                    @relation(fields: [userId], references: [id])
+  configurations StrategyConfiguration[]
+  executions     TradeExecution[]
+
+  @@index([userId, status])
+  @@map("trading_strategies")
+}
+
+/// Immutable versions for audit: a change inserts version N+1 and moves isCurrent.
+/// The migration adds a partial unique index: at most one isCurrent row per strategy.
+model StrategyConfiguration {
+  id                 String   @id @default(uuid()) @db.Uuid
+  strategyId         String   @db.Uuid
+  version            Int
+  minNetProfitUsd    Decimal  @db.Decimal(38, 18)
+  /// start-token base units
+  maxTradeSize       Decimal  @db.Decimal(78, 0)
+  /// wei, not gwei: L2 gas prices are fractional gwei (golden rule 1)
+  maxGasPriceWei     Decimal  @db.Decimal(78, 0)
+  /// wei per UTC day
+  maxGasSpendDaily   Decimal  @db.Decimal(78, 0)
+  maxSlippageBps     Int
+  dailySpendLimitUsd Decimal  @db.Decimal(38, 18)
+  /// lowercase token addresses
+  allowedTokens      String[]
+  /// dex keys from the registry (e.g. "uniswap-v3")
+  allowedDexes       String[]
+  allowedNetworks    Int[]
+  useFlashLoan       Boolean  @default(true)
+  isCurrent          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+
+  strategy TradingStrategy @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+
+  @@unique([strategyId, version])
+  @@map("strategy_configurations")
+}
+
+model TradeExecution {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid
+  strategyId      String?         @db.Uuid
+  opportunityId   String          @db.Uuid
+  mode            ExecutionMode
+  fundingMode     FundingMode
+  status          ExecutionStatus @default(PENDING_SIGNATURE)
+  simulatedOut    Decimal?        @db.Decimal(78, 0)
+  simulatedProfit Decimal?        @db.Decimal(78, 0)
+  errorReason     String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user         User                 @relation(fields: [userId], references: [id])
+  strategy     TradingStrategy?     @relation(fields: [strategyId], references: [id])
+  opportunity  ArbitrageOpportunity @relation(fields: [opportunityId], references: [id])
+  transactions Transaction[]
+  profit       ProfitRecord?
+
+  @@index([userId, createdAt])
+  @@map("trade_executions")
+}
+
+model Transaction {
+  id                String       @id @default(uuid()) @db.Uuid
+  executionId       String       @db.Uuid
+  networkId         Int
+  hash              String       @db.VarChar(66)
+  from              String       @db.VarChar(42)
+  to                String       @db.VarChar(42)
+  nonce             BigInt
+  gasLimit          Decimal      @db.Decimal(78, 0)
+  gasUsed           Decimal?     @db.Decimal(78, 0)
+  effectiveGasPrice Decimal?     @db.Decimal(78, 0)
+  l1Fee             Decimal?     @db.Decimal(78, 0)
+  blockNumber       BigInt?
+  status            TxStatus     @default(PENDING)
+  submittedVia      SubmittedVia
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  execution TradeExecution   @relation(fields: [executionId], references: [id])
+  network   Network          @relation(fields: [networkId], references: [id])
+  logs      TransactionLog[]
+
+  @@unique([networkId, hash])
+  @@index([executionId])
+  @@map("transactions")
+}
+
+model TransactionLog {
+  id            String @id @default(uuid()) @db.Uuid
+  transactionId String @db.Uuid
+  logIndex      Int
+  eventName     String
+  decoded       Json
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@unique([transactionId, logIndex])
+  @@map("transaction_logs")
+}
+
+/// Only confirmed, on-chain results. The migration adds CHECK (resultKind = 'REALIZED').
+model ProfitRecord {
+  id            String     @id @default(uuid()) @db.Uuid
+  executionId   String     @unique @db.Uuid
+  resultKind    ResultKind @default(REALIZED)
+  amountIn      Decimal    @db.Decimal(78, 0)
+  amountOut     Decimal    @db.Decimal(78, 0)
+  gasCostNative Decimal    @db.Decimal(78, 0)
+  gasCostUsd    Decimal?   @db.Decimal(38, 18)
+  flashLoanFee  Decimal    @default(0) @db.Decimal(78, 0)
+  netProfit     Decimal    @db.Decimal(78, 0)
+  netProfitUsd  Decimal?   @db.Decimal(38, 18)
+  /// e.g. "chainlink:ETH/USD@block" or "pool:0x…@block"
+  priceSource   String
+  recordedAt    DateTime   @default(now())
+
+  execution TradeExecution @relation(fields: [executionId], references: [id])
+
+  @@map("profit_records")
+}
+
+// ───────────────────────────── platform ─────────────────────────────
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  type      String
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model ApiKey {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  /// sha-256 of the key; the key itself is shown once and never stored
+  keyHash    String    @unique
+  /// user label ("trading bot"); optional
+  name       String?   @db.VarChar(64)
+  prefix     String
+  scopes     String[]
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("api_keys")
+}
+
+/// Append-only (the migration revokes nothing yet; P7 adds a trigger blocking UPDATE/DELETE).
+model AuditLog {
+  id          String    @id @default(uuid()) @db.Uuid
+  actorUserId String?   @db.Uuid
+  actorType   ActorType
+  action      String
+  entity      String
+  entityId    String?
+  before      Json?
+  after       Json?
+  ip          String?
+  requestId   String?
+  ts          DateTime  @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([ts])
+  @@map("audit_logs")
+}

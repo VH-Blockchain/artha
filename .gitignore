@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+dist/
+build/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# contracts
+contracts/artifacts/
+contracts/cache/
+contracts/out/
+contracts/cache_forge/
+contracts/typechain-types/
+contracts/broadcast/*/31337/
+
+# env & secrets — NEVER commit (golden rule 4)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore/
+
+# logs / OS / editors
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# generated
+packages/db/src/generated/
+
+# E2E (Playwright)
+e2e/test-results/
+e2e/playwright-report/
+e2e/.stack-logs/

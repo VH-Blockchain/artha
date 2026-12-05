@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Artha, Intelligent Arbitrage">
+  <defs>
+    <radialGradient id="artha-bgfull" cx="0.5" cy="0.38" r="0.8">
+      <stop offset="0" stop-color="#101a52"/>
+      <stop offset="1" stop-color="#03061a"/>
+    </radialGradient>
+    <linearGradient id="artha-word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/>
+      <stop offset="0.5" stop-color="#F7C04A"/>
+      <stop offset="1" stop-color="#D2860F"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#artha-bgfull)"/>
+  <g transform="translate(250 14) scale(1.09)">
+  <defs>
+    <linearGradient id="artha-gold" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/>
+      <stop offset="0.45" stop-color="#F7C04A"/>
+      <stop offset="1" stop-color="#D2860F"/>
+    </linearGradient>
+    <linearGradient id="artha-orbit" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#E9A21E" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#F7C04A"/>
+      <stop offset="1" stop-color="#FFF3C9"/>
+    </linearGradient>
+    <radialGradient id="artha-star" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.3" stop-color="#FFE9A8"/>
+      <stop offset="1" stop-color="#F7A21E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- A: bold apex with an open counter -->
+  <path d="M64 6 L114 116 H91 L64 55 L37 116 H14 Z" fill="url(#artha-gold)"/>
+  <!-- lotus inside the counter -->
+  <g fill="url(#artha-gold)">
+    <path d="M64 74 C59.5 80 59.5 88 64 93 C68.5 88 68.5 80 64 74 Z"/>
+    <path d="M55.5 82 C54 88 57 93 62.5 94 C61 89 59 85 55.5 82 Z"/>
+    <path d="M72.5 82 C74 88 71 93 65.5 94 C67 89 69 85 72.5 82 Z"/>
+    <path d="M51 91 C54.5 95.5 59 97 63 96.5 C59.5 94 55.5 92 51 91 Z"/>
+    <path d="M77 91 C73.5 95.5 69 97 65 96.5 C68.5 94 72.5 92 77 91 Z"/>
+  </g>
+  <!-- orbit band sweeping up to the star, in front of the right leg -->
+  <path d="M4 104 C18 113 58 106 90 88 C105 79 115 66 119 50 C112 63 100 74 86 81 C56 96 20 104 4 104 Z" fill="url(#artha-orbit)"/>
+  <circle cx="118" cy="49" r="12" fill="url(#artha-star)"/>
+  <circle cx="118" cy="49" r="2.8" fill="#FFFFFF"/>
+</g>
+  <text x="320" y="256" text-anchor="middle" font-family="Cinzel, 'Trajan Pro', Georgia, serif" font-size="78" font-weight="700" letter-spacing="12" fill="url(#artha-word)">ARTHA</text>
+  <line x1="60" y1="298" x2="150" y2="298" stroke="#F7C04A" stroke-width="1.5" opacity="0.8"/>
+  <line x1="490" y1="298" x2="580" y2="298" stroke="#F7C04A" stroke-width="1.5" opacity="0.8"/>
+  <text x="320" y="304" text-anchor="middle" font-family="'Space Grotesk', Arial, sans-serif" font-size="17" letter-spacing="5" fill="#F7C04A">INTELLIGENT ARBITRAGE</text>
+</svg>

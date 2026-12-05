@@ -1,0 +1,15 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": [".env"],
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", "artifacts/**", "out/**"] },
+    "typecheck": { "dependsOn": ["^typecheck"], "outputs": [] },
+    "test": { "outputs": [], "env": ["DATABASE_URL", "REDIS_URL", "LOCAL_RPC_URL"] },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["RPC_URLS_*", "PRIVATE_RELAY_URL_*", "EXECUTOR_FACTORY_*", "VITE_*", "LOG_LEVEL"]
+    }
+  }
+}

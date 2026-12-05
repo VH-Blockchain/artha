@@ -1,0 +1,85 @@
+{
+  "chainId": 42161,
+  "key": "arbitrum",
+  "name": "Arbitrum One",
+  "nativeToken": {
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "wrappedNative": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+  "blockTimeMs": 250,
+  "gas": {
+    "type": "eip1559",
+    "l1DataFee": "arbitrum",
+    "l1FeeOracle": "0x00000000000000000000000000000000000000C8",
+    "l1FeeOracleSource": "https://docs.arbitrum.io/build-decentralized-apps/nodeinterface/reference"
+  },
+  "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+  "isTestnet": false,
+  "isLocal": false,
+  "explorerUrl": "https://arbiscan.io",
+  "verified": true,
+  "dexes": [
+    {
+      "key": "uniswap-v2",
+      "type": "UNISWAP_V2",
+      "factory": "0xf1D7CC64Fb4452F05c498126312eBE29f30Fbcf9",
+      "router": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24",
+      "feeBps": 30,
+      "initCodeHash": "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f",
+      "adapterId": 1,
+      "source": "https://docs.uniswap.org/contracts/v2/reference/smart-contracts/v2-deployments"
+    },
+    {
+      "key": "sushiswap-v2",
+      "type": "UNISWAP_V2",
+      "factory": "0xc35DADB65012eC5796536bD9864eD8773aBc74C4",
+      "router": "0x1b02dA8Cb0d097eB8D57A175b88c7D8b47997506",
+      "feeBps": 30,
+      "initCodeHash": "0xe18a34eb0e04b04f7a0ac29a6e80748dca96319b42c54d679cb821dca90c6303",
+      "adapterId": 2,
+      "source": "https://unpkg.com/sushi@7.7.0/_esm/evm/config/features/sushiswap-v2.js"
+    },
+    {
+      "key": "uniswap-v3",
+      "type": "UNISWAP_V3",
+      "factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+      "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "quoter": "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
+      "feeTiers": [100, 500, 3000, 10000],
+      "initCodeHash": "0xe34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54",
+      "adapterId": 3,
+      "source": "https://docs.uniswap.org/contracts/v3/reference/deployments/arbitrum-deployments"
+    }
+  ],
+  "flashLoanProviders": [
+    {
+      "key": "balancer-v2",
+      "contract": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+      "source": "https://github.com/balancer/balancer-deployments/blob/master/addresses/arbitrum.json"
+    },
+    {
+      "key": "aave-v3",
+      "contract": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+      "addressesProvider": "0xa97684ead0e402dC232d5A977953DF7ECBaB3CDb",
+      "source": "https://github.com/bgd-labs/aave-address-book/blob/main/src/AaveV3Arbitrum.sol"
+    }
+  ],
+  "tokens": [
+    {
+      "symbol": "WETH",
+      "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "decimals": 18,
+      "allowlisted": true,
+      "source": "https://docs.arbitrum.io/build-decentralized-apps/reference/contract-addresses"
+    },
+    {
+      "symbol": "USDC",
+      "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "decimals": 6,
+      "allowlisted": true,
+      "source": "https://developers.circle.com/stablecoins/usdc-contract-addresses"
+    }
+  ],
+  "deployments": {}
+}

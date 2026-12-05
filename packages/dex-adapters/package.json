@@ -1,0 +1,30 @@
+{
+  "name": "@arb/dex-adapters",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests --exclude 'test/fork/**'",
+    "probe:sync": "tsx scripts/sync-probe.ts",
+    "test:fork": "vitest run test/fork"
+  },
+  "dependencies": {
+    "@arb/amm-math": "workspace:*",
+    "@arb/chain": "workspace:*",
+    "@arb/config": "workspace:*",
+    "@arb/contracts-sdk": "workspace:*",
+    "@arb/shared": "workspace:*",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

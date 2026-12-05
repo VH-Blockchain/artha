@@ -1,0 +1,45 @@
+{
+  "chainId": 4663,
+  "key": "robinhood",
+  "name": "Robinhood Chain",
+  "nativeToken": {
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "wrappedNative": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+  "blockTimeMs": 100,
+  "gas": {
+    "type": "eip1559",
+    "l1DataFee": "arbitrum",
+    "l1FeeOracle": "0x00000000000000000000000000000000000000C8",
+    "l1FeeOracleSource": "https://docs.arbitrum.io/build-decentralized-apps/nodeinterface/reference"
+  },
+  "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+  "isTestnet": false,
+  "isLocal": false,
+  "explorerUrl": "https://robinhoodchain.blockscout.com",
+  "deployments": {},
+  "verified": true,
+  "dexes": [
+    {
+      "key": "uniswap-v2",
+      "type": "UNISWAP_V2",
+      "factory": "0x8bcEaA40B9AcdfAedF85AdF4FF01F5Ad6517937f",
+      "router": "0x89e5DB8B5aA49aA85AC63f691524311AEB649eba",
+      "feeBps": 30,
+      "initCodeHash": "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f",
+      "adapterId": 1,
+      "source": "https://developers.uniswap.org/deployments.json"
+    }
+  ],
+  "flashLoanProviders": [],
+  "tokens": [
+    {
+      "symbol": "WETH",
+      "address": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+      "decimals": 18,
+      "allowlisted": true,
+      "source": "https://robinhoodchain.blockscout.com/address/0x89e5DB8B5aA49aA85AC63f691524311AEB649eba?tab=read_contract"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "chainId": 56,
+  "key": "bsc",
+  "name": "BNB Smart Chain",
+  "nativeToken": {
+    "symbol": "BNB",
+    "decimals": 18
+  },
+  "wrappedNative": null,
+  "blockTimeMs": 3000,
+  "gas": {
+    "type": "legacy",
+    "l1DataFee": "none"
+  },
+  "isTestnet": false,
+  "isLocal": false,
+  "explorerUrl": "https://bscscan.com",
+  "verified": false,
+  "dexes": [],
+  "flashLoanProviders": [],
+  "tokens": [],
+  "deployments": {}
+}

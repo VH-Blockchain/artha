@@ -1,0 +1,5 @@
+{
+  "*.{ts,tsx,js,mjs,cjs}": ["oxlint --type-aware --deny-warnings --fix", "prettier --write"],
+  "*.{json,yaml,yml,css,html}": "prettier --write",
+  "contracts/**/*.sol": "forge fmt --root contracts"
+}

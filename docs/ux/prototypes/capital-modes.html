@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype — Execution Capital Modes</title>
+<!--
+  UX prototype for docs/ux/capital-modes.md (REQ-WAL-05). Self-contained, no network calls.
+  All numbers are EXAMPLE data. This is a design reference for P6.9 / P6.10, not production code.
+-->
+<style>
+  :root{
+    --bg:#0b0f17;--panel:#121826;--panel2:#18202f;--line:#263045;--text:#e6ebf5;--muted:#8a96ad;
+    --accent:#5b8cff;--good:#2fbf71;--warn:#f5a524;--bad:#ef4d5a;--sim:#4aa8ff;--demo:#b07cff;
+    --radius:12px;font-synthesis:none
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .demo-banner{background:repeating-linear-gradient(45deg,#2a1d45,#2a1d45 12px,#22183a 12px,#22183a 24px);
+    color:#e3d4ff;text-align:center;padding:8px;font-weight:600;letter-spacing:.2px;border-bottom:1px solid #3d2b66}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px}
+  h1{font-size:20px;margin:0 0 4px}
+  h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+  @media (max-width:960px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{all:unset;cursor:pointer;padding:7px 14px;border-radius:8px;color:var(--muted);font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .seg button:focus-visible,.card:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .mode-desc{margin:10px 0 18px;color:var(--muted);min-height:42px}
+  .cards{display:grid;gap:12px}
+  .card{all:unset;display:block;cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .card[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .card[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .card-title{font-weight:700;font-size:15px}
+  .card-one{color:var(--muted);margin:4px 0 10px}
+  .facts{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:13px}
+  .facts dt{color:var(--muted)}
+  .facts dd{margin:0}
+  .reason{margin-top:10px;padding:8px 10px;border-radius:8px;background:#2a1a1d;color:#ffb3ba;font-size:13px}
+  .reason::before{content:"⛔ "}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.3px;white-space:nowrap}
+  .b-est{background:#3a2a08;color:var(--warn)}
+  .b-sim{background:#0b2a44;color:var(--sim)}
+  .b-demo{background:#2a1d45;color:var(--demo)}
+  .b-ok{background:#0e2e1e;color:var(--good)}
+  .b-no{background:#2e1216;color:var(--bad)}
+  .kv{display:grid;grid-template-columns:100px 1fr;gap:6px 12px;font-size:13px}
+  .kv div:nth-child(odd){color:var(--muted)}
+  .warn{margin-top:14px;padding:10px 12px;border-radius:8px;background:#2b2210;color:#ffd58a;font-size:13px}
+  .steps{margin:0 0 12px;padding:0;list-style:none;font-size:13px}
+  .steps li{padding:6px 0;border-bottom:1px dashed var(--line)}
+  .btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:9px;font-weight:700;text-align:center}
+  .btn-pri{background:var(--accent);color:#fff}
+  .btn-pri[aria-disabled="true"]{background:#2c3650;color:#6d7891;cursor:not-allowed}
+  .btn-sec{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .scenario{margin-top:20px}
+  .scenario label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:4px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  .auth{display:none}
+  .auth.show{display:block}
+  .checks label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:13px}
+  .never{color:#ffb3ba}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="demo-banner" role="status">🧪 DEMO PROTOTYPE: example data only. No wallet, no network, nothing is executed.</div>
+
+<div class="wrap">
+  <h1>Trading Terminal · Choose how to fund this trade</h1>
+  <p class="sub">Example opportunity: <b>USDC → WETH (Uniswap V3) → USDC (SushiSwap)</b> · 10,000 USDC ·
+    <span class="badge b-est">ESTIMATED</span> +14.10 USDC net · <span class="badge b-demo">🧪 DEMO</span></p>
+
+  <div class="grid">
+    <!-- LEFT: selection -->
+    <section class="panel" aria-labelledby="who">
+      <h2 id="who">1 · Who triggers trades?</h2>
+      <div class="seg" role="group" aria-label="Execution mode" id="execSeg">
+        <button data-exec="MANUAL" aria-pressed="true">Manual</button>
+        <button data-exec="SEMI_AUTO" aria-pressed="false">Semi-automated</button>
+        <button data-exec="AUTOMATED" aria-pressed="false">Automated</button>
+      </div>
+      <p class="mode-desc" id="execDesc"></p>
+
+      <h2 id="where">2 · Where does the capital come from?</h2>
+      <div class="cards" role="radiogroup" aria-labelledby="where" id="cards"></div>
+
+      <div class="scenario panel" style="background:var(--panel2)">
+        <h2 style="margin-bottom:6px">Scenario controls (prototype only)</h2>
+        <label><input type="checkbox" id="sHasExecutor"> I already have an executor on this network</label>
+        <label><input type="checkbox" id="sExecFunded"> …and it holds ≥ 10,000 USDC</label>
+        <label><input type="checkbox" id="sAave" checked> Aave V3 is configured on this network</label>
+        <label><input type="checkbox" id="sAllowance"> Wallet already approved ≥ 10,000 USDC</label>
+      </div>
+    </section>
+
+    <!-- RIGHT: review / authorization -->
+    <section class="panel" aria-labelledby="review" id="reviewPanel">
+      <h2 id="review">What you're about to sign</h2>
+      <ol class="steps" id="steps"></ol>
+      <div class="kv" id="kv"></div>
+      <div class="warn">⚠ Profit is <b>not guaranteed</b>. Prices can move before your transaction is mined.
+        Private submission reduces, but does not eliminate, front-running risk.</div>
+      <div class="actions">
+        <span class="btn btn-sec" role="button" tabindex="0">Cancel</span>
+        <span class="btn btn-pri" role="button" tabindex="0" id="signBtn" aria-disabled="true">Demo only: execution disabled</span>
+      </div>
+      <p class="note">In the real app, Sign opens your wallet. Demo opportunities can only execute on a local fork (ADR-015).</p>
+    </section>
+
+    <section class="panel auth" aria-labelledby="authH" id="authPanel">
+      <h2 id="authH">Authorize automated trading</h2>
+      <table>
+        <thead><tr><th>You grant</th><th>It can</th><th>It can never</th></tr></thead>
+        <tbody><tr>
+          <td>Operator role on <b>your</b> executor <span class="mono">0xAbc…123</span><br>to platform operator <span class="mono">0xDef…456</span></td>
+          <td>Call <span class="mono">executeArb</span> within the limits below</td>
+          <td class="never">Withdraw funds · change limits · change owner · call anything else</td>
+        </tr></tbody>
+      </table>
+      <h2 style="margin-top:16px">Limits written on-chain</h2>
+      <table>
+        <tbody>
+          <tr><td>Max trade size</td><td>5,000 USDC</td><td><span class="badge b-ok">🔒 contract</span></td></tr>
+          <tr><td>Daily cap</td><td>50,000 USDC</td><td><span class="badge b-ok">🔒 contract</span></td></tr>
+          <tr><td>Allowed tokens</td><td>USDC, WETH, DAI</td><td><span class="badge b-ok">🔒 contract</span></td></tr>
+          <tr><td>Allowed DEXs</td><td>Uniswap V2, SushiSwap, Uniswap V3</td><td><span class="badge b-ok">🔒 contract</span></td></tr>
+          <tr><td>Expires</td><td>in 30 days</td><td><span class="badge b-ok">🔒 contract</span></td></tr>
+          <tr><td>Min net profit</td><td>$5</td><td><span class="badge b-ok">🔒 contract</span> + platform</td></tr>
+          <tr><td>Max gas price</td><td>30 gwei</td><td>platform</td></tr>
+        </tbody>
+      </table>
+      <div class="checks" style="margin-top:14px">
+        <label><input type="checkbox" class="ack"> <span>I understand profits are <b>estimates</b>, and trades may fail or lose money on gas.</span></label>
+        <label><input type="checkbox" class="ack"> <span>I understand the platform can submit trades <b>only within the limits above</b> and can never withdraw my funds.</span></label>
+        <label><input type="checkbox" class="ack"> <span>I know how to stop it: <b>Pause</b> (instant, on-chain) or <b>Revoke operator</b> in Settings → Executor.</span></label>
+      </div>
+      <ol class="steps" style="margin-top:10px">
+        <li>① Create your executor (one-time) <span class="badge" id="st1"></span></li>
+        <li>② Set operator + limits</li>
+        <li>③ (Optional) Deposit funds</li>
+        <li>④ Start strategy</li>
+      </ol>
+      <div class="actions"><span class="btn btn-pri" role="button" tabindex="0" id="startBtn" aria-disabled="true">Start strategy</span></div>
+      <p class="note" id="startNote">Tick all three acknowledgements to continue.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+// ---- Copy (source of truth: docs/ux/capital-modes.md §3) ----------------------------------
+const EXEC = {
+  MANUAL:    "You pick an opportunity and sign the transaction yourself. Nothing happens without your signature.",
+  SEMI_AUTO: "The platform watches for trades that match your rules and sends you a proposal. You still review and sign each one.",
+  AUTOMATED: "The platform submits trades for you, but only from your own executor and only within limits enforced by the smart contract. It can never withdraw your funds. Pause or revoke any time."
+};
+const REASONS = {
+  MODE_NOT_ALLOWED: "Automated strategies can't use your wallet directly. Deposit to your executor or use a flash loan.",
+  NO_EXECUTOR: "You don't have an executor on this network yet. Create one (one-time).",
+  INSUFFICIENT_EXECUTOR_BALANCE: "Executor holds 0 USDC. Deposit or choose another option.",
+  PROVIDER_NOT_ON_NETWORK: "Aave V3 flash loans aren't configured on this network.",
+  UNPROFITABLE_WITH_FEES: "With the flash-loan premium and extra gas, this trade is estimated at +6.20 USDC, below your 8.00 USDC minimum."
+};
+// EXAMPLE numbers only.
+const GAS = { USER:"≈ 0.0009 ETH ($3.10)", INTERNAL:"≈ 0.0008 ETH ($2.80)", FLASH_BALANCER:"≈ 0.0011 ETH ($3.85)", FLASH_AAVE:"≈ 0.0012 ETH ($4.20)" };
+const NET = { USER:"+12.40", INTERNAL:"+12.70", FLASH_BALANCER:"+11.65", FLASH_AAVE:"+6.20" };
+const FUND = [
+  { mode:"USER", icon:"👛", title:"Use my wallet",
+    one:"Your tokens are used for this trade and returned in the same transaction, together with any profit.",
+    provide:"10,000.00 USDC from your wallet", approve:"Exactly 10,000.00 USDC to your executor (one-time per amount)",
+    fails:"Reverts, and your tokens stay in your wallet. You still pay gas.", fees:"Gas + DEX fees (included)" },
+  { mode:"INTERNAL", icon:"🏦", title:"Use my executor balance",
+    one:"Uses tokens you've deposited into your own executor contract. Only you can withdraw them.",
+    provide:"Funds already in your executor", approve:"Nothing for this trade",
+    fails:"Reverts, and the funds stay in your executor. Gas is paid by whoever signed.", fees:"Gas + DEX fees (included)" },
+  { mode:"FLASH_BALANCER", icon:"⚡", title:"Borrow with a flash loan · Balancer",
+    one:"Borrows 10,000 USDC and repays it in the same transaction. If repayment isn't possible, nothing happens.",
+    provide:"No capital, only gas", approve:"Nothing",
+    fails:"Reverts, and you owe the lender nothing. You still pay gas.", fees:"Flash fee: example 0.00 USDC (read from provider contract) + gas" },
+  { mode:"FLASH_AAVE", icon:"⚡", title:"Borrow with a flash loan · Aave V3",
+    one:"Borrows 10,000 USDC and repays it plus a premium in the same transaction.",
+    provide:"No capital, only gas", approve:"Nothing",
+    fails:"Reverts, and you owe the lender nothing. You still pay gas.", fees:"Flash fee: example 5.00 USDC (read from provider contract) + gas" }
+];
+
+const state = { exec:"MANUAL", fund:"USER" };
+const $ = s => document.querySelector(s);
+const sc = () => ({ hasExec:$("#sHasExecutor").checked, funded:$("#sExecFunded").checked, aave:$("#sAave").checked, allowance:$("#sAllowance").checked });
+
+function availability(mode){
+  const s = sc();
+  if (mode==="USER" && state.exec==="AUTOMATED") return "MODE_NOT_ALLOWED";
+  if (mode==="INTERNAL" && !s.hasExec) return "NO_EXECUTOR";
+  if (mode==="INTERNAL" && !s.funded) return "INSUFFICIENT_EXECUTOR_BALANCE";
+  if (mode==="FLASH_AAVE" && !s.aave) return "PROVIDER_NOT_ON_NETWORK";
+  if (mode==="FLASH_AAVE") return "UNPROFITABLE_WITH_FEES"; // example: premium + gas push it below the minimum
+  return null;
+}
+
+function renderCards(){
+  // keep the selection valid
+  if (availability(state.fund)) state.fund = (FUND.find(f=>!availability(f.mode))||FUND[2]).mode;
+  const box = $("#cards"); box.innerHTML = "";
+  for (const f of FUND){
+    const reason = availability(f.mode), sel = state.fund===f.mode;
+    const signer = state.exec==="AUTOMATED" ? "Platform operator, within your on-chain limits" : "You, on every trade";
+    const el = document.createElement("div");
+    el.className="card"; el.setAttribute("role","radio"); el.tabIndex = reason?-1:0;
+    el.setAttribute("aria-checked", sel); el.setAttribute("aria-disabled", !!reason);
+    if (reason) el.setAttribute("aria-describedby","r-"+f.mode);
+    el.innerHTML = `
+      <div class="card-head"><span class="card-title">${f.icon} ${f.title}</span>
+        ${reason?'<span class="badge b-no">✕ Unavailable</span>':'<span class="badge b-ok">✓ Available</span>'}</div>
+      <div class="card-one">${f.one}</div>
+      <dl class="facts">
+        <dt>You provide</dt><dd>${state.exec==="AUTOMATED" ? f.provide.replace(", only gas"," (the operator pays gas)") : f.provide}</dd>
+        <dt>You approve</dt><dd>${f.approve}</dd>
+        <dt>Who signs</dt><dd>${signer}</dd>
+        <dt>If it fails</dt><dd>${state.exec==="AUTOMATED" ? f.fails.replace("You still pay gas.","The platform operator pays the gas.") : f.fails}</dd>
+        <dt>Fees</dt><dd>${f.fees}</dd>
+      </dl>
+      ${reason?`<div class="reason" id="r-${f.mode}">${REASONS[reason]}</div>`:""}`;
+    const pick = () => { if (!reason){ state.fund=f.mode; render(); } };
+    el.addEventListener("click", pick);
+    el.addEventListener("keydown", e => { if (e.key===" "||e.key==="Enter"){ e.preventDefault(); pick(); } });
+    box.appendChild(el);
+  }
+}
+
+function renderReview(){
+  const s = sc(), f = state.fund;
+  const auto = state.exec==="AUTOMATED";
+  $("#reviewPanel").style.display = auto ? "none" : "";
+  $("#authPanel").classList.toggle("show", auto);
+  if (auto){
+    const acks = [...document.querySelectorAll(".ack")], all = acks.every(a=>a.checked);
+    $("#startBtn").setAttribute("aria-disabled", !all);
+    $("#startNote").textContent = all ? "Next: sign the on-chain setup transactions in your wallet." : "Tick all three acknowledgements to continue.";
+    const st1 = $("#st1"); st1.className = "badge " + (s.hasExec?"b-ok":"b-est"); st1.textContent = s.hasExec?"done":"needed";
+    return;
+  }
+  const needApprove = f==="USER" && !s.allowance;
+  const steps = [];
+  if (needApprove) steps.push("Step 1 of 2 · Approve <b>exactly</b> 10,000.00 USDC for your executor <span class='mono'>0xAbc…123</span>");
+  steps.push(`${needApprove?"Step 2 of 2":"Step 1 of 1"} · Execute arbitrage`);
+  if (state.exec==="SEMI_AUTO") steps.unshift("Proposal from strategy <b>“USDC loops”</b>, expires in 3 blocks");
+  $("#steps").innerHTML = steps.map(x=>`<li>${x}</li>`).join("");
+  const capital = { USER:"10,000.00 USDC from your wallet, returned in this transaction",
+                    INTERNAL:"10,000.00 USDC from your executor balance",
+                    FLASH_BALANCER:"Borrowed 10,000.00 USDC from Balancer, repaid in this transaction",
+                    FLASH_AAVE:"Borrowed 10,000.00 USDC from Aave V3, repaid with premium in this transaction" }[f];
+  $("#kv").innerHTML = `
+    <div>Route</div><div>USDC → WETH (Uniswap V3) → USDC (SushiSwap)</div>
+    <div>Capital</div><div>${capital}</div>
+    <div>Simulated</div><div><b>${NET[f]} USDC</b> net <span class="badge b-sim">SIMULATED · block 21,345,678</span> <span class="badge b-demo">🧪 DEMO</span></div>
+    <div>Minimum</div><div>Contract reverts unless profit ≥ <b>8.00 USDC</b></div>
+    <div>Deadline</div><div>Reverts if not mined within 2 blocks</div>
+    <div>Worst case</div><div>Transaction reverts, and you pay gas ${GAS[f]}</div>`;
+}
+
+function render(){
+  document.querySelectorAll("#execSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.exec===state.exec));
+  $("#execDesc").textContent = EXEC[state.exec];
+  renderCards(); renderReview();
+}
+
+document.querySelectorAll("#execSeg button").forEach(b=>b.addEventListener("click",()=>{ state.exec=b.dataset.exec; render(); }));
+document.querySelectorAll(".scenario input, .ack").forEach(i=>i.addEventListener("change", render));
+$("#sExecFunded").addEventListener("change", e=>{ if (e.target.checked) $("#sHasExecutor").checked = true; render(); });
+if (location.hash==="#automated") state.exec="AUTOMATED";
+render();
+</script>
+</body>
+</html>

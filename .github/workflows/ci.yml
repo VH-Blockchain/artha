@@ -1,0 +1,188 @@
+# P1.12: one job, same checks as `pnpm verify` plus database and contracts.
+# Local development runs without Docker; CI uses service containers for Postgres and Redis.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arb
+          POSTGRES_PASSWORD: arb # throwaway CI-only database, not a secret
+          POSTGRES_DB: arb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U arb" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      APP_ENV: test
+      NODE_ENV: test
+      # Opt-in integration tests (docs/setup/environment.md §3): real Postgres, Redis and anvil.
+      DATABASE_URL: postgresql://arb:arb@127.0.0.1:5432/arb
+      REDIS_URL: redis://127.0.0.1:6379
+      TURBO_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # gitleaks scans the whole history
+
+      - uses: pnpm/action-setup@v6 # version from package.json "packageManager"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1 # same as local; anvil is used by the chain probe test
+
+      - name: Install (also generates the Prisma client)
+        run: pnpm install --frozen-lockfile
+
+      # Early: type-aware lint and typecheck need the generated contract types (artifacts/artifacts.d.ts).
+      - name: Contracts (Hardhat)
+        run: pnpm --filter @arb/contracts build
+
+      - name: Golden rules
+        run: pnpm check:rules
+
+      # ---- P7.5: supply chain and secrets ----
+      - name: Dependency audit (production deps, high+; documented exceptions in package.json auditConfig)
+        run: pnpm audit --prod --audit-level high
+
+      - name: Secrets scan (gitleaks, full history)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --no-banner --redact
+
+      - name: Lint (type-aware, zero warnings)
+        run: pnpm exec oxlint --type-aware --deny-warnings
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Prisma validate
+        run: pnpm --filter @arb/db validate
+
+      - name: Migrate (empty database → current)
+        run: pnpm db:migrate
+
+      - name: Migrations match schema.prisma (no drift)
+        working-directory: packages/db
+        run: pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
+      - name: Seed (registry + demo) is idempotent
+        run: |
+          pnpm db:seed
+          DEMO_MODE=true pnpm db:seed:demo
+          DEMO_MODE=true pnpm db:seed:demo
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # Before tests: dex-adapters checks its embedded TransferProbe bytecode against this build.
+      - name: Contracts (Foundry)
+        run: pnpm --filter @arb/contracts forge:build
+
+      - name: Test (unit + integration; includes forge test for contracts)
+        run: pnpm test
+
+      # ---- Phase 4: contracts quality gates ----
+      - name: Contracts format + lint (forge fmt, solhint)
+        run: |
+          pnpm --filter @arb/contracts fmt:check
+          pnpm --filter @arb/contracts lint:sol
+
+      - name: Contracts Hardhat tests
+        run: pnpm --filter @arb/contracts test:hardhat
+
+      - name: Contracts coverage ≥ 95% lines
+        run: pnpm --filter @arb/contracts coverage:check
+
+      - name: Contracts gas snapshot (±2%)
+        run: pnpm --filter @arb/contracts gas:check
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Slither (fail on medium or higher)
+        working-directory: contracts
+        run: |
+          pip install --quiet slither-analyzer==0.11.6
+          slither . --config-file slither.config.json --fail-medium
+
+  # ---- Phase 7: the 11-step E2E on the local DEX fixture chain (no external RPC) ----
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arb
+          POSTGRES_PASSWORD: arb # throwaway CI-only database, not a secret
+          POSTGRES_DB: arb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U arb" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://arb:arb@127.0.0.1:5432/arb
+      REDIS_URL: redis://127.0.0.1:6379
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Contracts (Hardhat artifacts for the fixture)
+        run: pnpm --filter @arb/contracts build
+      - name: Playwright browser
+        run: pnpm --filter @arb/e2e exec playwright install --with-deps chromium
+      - name: E2E (P7.1)
+        run: pnpm --filter @arb/e2e test:e2e
+      - name: Upload logs and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            e2e/.stack-logs/
+            e2e/test-results/
+            e2e/playwright-report/
+          retention-days: 7

@@ -1,0 +1,36 @@
+# P7.3: long fuzz + invariant campaigns (≥ 10k runs each), too slow for every push.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 02:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Fuzz (20k runs) + invariants (10k runs × depth 64)
+        working-directory: contracts
+        env:
+          FOUNDRY_PROFILE: nightly
+        # A different seed each night widens coverage over time; the seed is printed for replay.
+        run: |
+          SEED=$(date +%s)
+          echo "fuzz seed: $SEED (replay: FOUNDRY_PROFILE=nightly forge test --fuzz-seed $SEED)"
+          forge test --no-match-path "*fork*" --fuzz-seed "$SEED" -vv

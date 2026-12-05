@@ -1,0 +1,29 @@
+{
+  "name": "@arb/tools",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preflight": "tsx src/doctor.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "registry:verify": "tsx src/verify-registry.ts",
+    "seed": "tsx src/seed.ts",
+    "seed:demo": "tsx src/seed.ts --demo",
+    "gen:v2-vectors": "tsx src/gen-v2-vectors.ts"
+  },
+  "dependencies": {
+    "@arb/chain": "workspace:*",
+    "@arb/config": "workspace:*",
+    "@arb/db": "workspace:*",
+    "dotenv": "^18.0.10",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "extends": "solhint:recommended",
+  "rules": {
+    "compiler-version": ["error", "^0.8.28"],
+    "func-visibility": [
+      "warn",
+      {
+        "ignoreConstructors": true
+      }
+    ],
+    "no-inline-assembly": "off",
+    "use-natspec": "off",
+    "gas-custom-errors": "error",
+    "reason-string": "off",
+    "immutable-vars-naming": [
+      "warn",
+      {
+        "immutablesAsConstants": true
+      }
+    ],
+    "func-name-mixedcase": "warn",
+    "var-name-mixedcase": "warn",
+    "max-line-length": "off",
+    "no-empty-blocks": "warn",
+    "not-rely-on-time": "off",
+    "avoid-low-level-calls": "warn",
+    "gas-indexed-events": "off",
+    "gas-strict-inequalities": "off",
+    "gas-increment-by-one": "off",
+    "gas-small-strings": "off"
+  }
+}

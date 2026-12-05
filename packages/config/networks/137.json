@@ -1,0 +1,23 @@
+{
+  "chainId": 137,
+  "key": "polygon",
+  "name": "Polygon PoS",
+  "nativeToken": {
+    "symbol": "POL",
+    "decimals": 18
+  },
+  "wrappedNative": null,
+  "blockTimeMs": 2000,
+  "gas": {
+    "type": "eip1559",
+    "l1DataFee": "none"
+  },
+  "isTestnet": false,
+  "isLocal": false,
+  "explorerUrl": "https://polygonscan.com",
+  "verified": false,
+  "dexes": [],
+  "flashLoanProviders": [],
+  "tokens": [],
+  "deployments": {}
+}

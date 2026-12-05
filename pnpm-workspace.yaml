@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "contracts"
+  - "tools"
+  - "e2e"

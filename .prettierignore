@@ -1,0 +1,17 @@
+# Markdown is hand-formatted (tables); see ADR-016
+*.md
+pnpm-lock.yaml
+**/node_modules
+**/dist
+.turbo
+contracts/artifacts
+contracts/cache
+contracts/out
+contracts/cache_forge
+docs/diagrams
+docs/ux/prototypes
+# Solidity is formatted by `forge fmt`
+*.sol
+packages/db/src/generated/
+packages/db/prisma/migrations/
+contracts/deployments/

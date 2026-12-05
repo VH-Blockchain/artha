@@ -1,0 +1,30 @@
+{
+  "name": "@arb/execution",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@arb/chain": "workspace:*",
+    "@arb/config": "workspace:*",
+    "@arb/contracts-sdk": "workspace:*",
+    "@arb/db": "workspace:*",
+    "@arb/dex-adapters": "workspace:*",
+    "@arb/engine": "workspace:*",
+    "@arb/shared": "workspace:*",
+    "ioredis": "^6.1.1",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

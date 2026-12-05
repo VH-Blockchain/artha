@@ -1,0 +1,23 @@
+{
+  "chainId": 31337,
+  "key": "local",
+  "name": "Local (anvil)",
+  "nativeToken": {
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "wrappedNative": null,
+  "blockTimeMs": 1000,
+  "gas": {
+    "type": "eip1559",
+    "l1DataFee": "none"
+  },
+  "isTestnet": true,
+  "isLocal": true,
+  "explorerUrl": null,
+  "verified": false,
+  "dexes": [],
+  "flashLoanProviders": [],
+  "tokens": [],
+  "deployments": {}
+}

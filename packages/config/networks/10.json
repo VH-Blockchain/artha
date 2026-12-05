@@ -1,0 +1,23 @@
+{
+  "chainId": 10,
+  "key": "optimism",
+  "name": "OP Mainnet",
+  "nativeToken": {
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "wrappedNative": null,
+  "blockTimeMs": 2000,
+  "gas": {
+    "type": "eip1559",
+    "l1DataFee": "op-stack"
+  },
+  "isTestnet": false,
+  "isLocal": false,
+  "explorerUrl": "https://optimistic.etherscan.io",
+  "verified": false,
+  "dexes": [],
+  "flashLoanProviders": [],
+  "tokens": [],
+  "deployments": {}
+}

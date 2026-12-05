@@ -1,0 +1,23 @@
+{
+  "chainId": 11155111,
+  "key": "sepolia",
+  "name": "Sepolia",
+  "nativeToken": {
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "wrappedNative": null,
+  "blockTimeMs": 12000,
+  "gas": {
+    "type": "eip1559",
+    "l1DataFee": "none"
+  },
+  "isTestnet": true,
+  "isLocal": false,
+  "explorerUrl": "https://sepolia.etherscan.io",
+  "verified": false,
+  "dexes": [],
+  "flashLoanProviders": [],
+  "tokens": [],
+  "deployments": {}
+}

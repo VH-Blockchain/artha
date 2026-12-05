@@ -1,0 +1,283 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "import", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "contracts/artifacts/**",
+    "contracts/cache/**",
+    "contracts/out/**",
+    "contracts/cache_forge/**",
+    "docs/diagrams/**",
+    "docs/ux/prototypes/**",
+    "packages/db/src/generated/**"
+  ],
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-explicit-any": "warn",
+    "typescript/consistent-type-imports": "error",
+    "eslint/no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ],
+    "eslint/eqeqeq": ["error", "always"],
+    "eslint/no-console": "warn",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/react-in-jsx-scope": "off",
+    "import/no-cycle": "error",
+    "unicorn/require-module-specifiers": "off",
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["apps/web/**"],
+      "rules": {
+        "react/no-unstable-nested-components": ["warn", { "allowAsProps": true }],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@arb/config",
+                "message": "apps/web may only import @arb/shared and @arb/contracts-sdk: no server code in the browser bundle (D3)."
+              },
+              {
+                "name": "@arb/amm-math",
+                "message": "apps/web may only import @arb/shared and @arb/contracts-sdk: no server code in the browser bundle (D3)."
+              },
+              {
+                "name": "@arb/chain",
+                "message": "apps/web may only import @arb/shared and @arb/contracts-sdk: no server code in the browser bundle (D3)."
+              },
+              {
+                "name": "@arb/db",
+                "message": "apps/web may only import @arb/shared and @arb/contracts-sdk: no server code in the browser bundle (D3)."
+              },
+              {
+                "name": "@arb/dex-adapters",
+                "message": "apps/web may only import @arb/shared and @arb/contracts-sdk: no server code in the browser bundle (D3)."
+              },
+              {
+                "name": "@arb/engine",
+                "message": "apps/web may only import @arb/shared and @arb/contracts-sdk: no server code in the browser bundle (D3)."
+              },
+              {
+                "name": "@arb/execution",
+                "message": "apps/web may only import @arb/shared and @arb/contracts-sdk: no server code in the browser bundle (D3)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@arb/shared",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/config",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/amm-math",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/chain",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/db",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/contracts-sdk",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/dex-adapters",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/engine",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/config/**", "packages/amm-math/**", "packages/db/**", "packages/contracts-sdk/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@arb/config",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/amm-math",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/chain",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/db",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/contracts-sdk",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/dex-adapters",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/engine",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/chain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@arb/amm-math",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/chain",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/db",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/contracts-sdk",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/dex-adapters",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/engine",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/dex-adapters/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@arb/db",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/dex-adapters",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              },
+              {
+                "name": "@arb/engine",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/engine/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@arb/db",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones. The engine is pure: no @arb/db."
+              },
+              {
+                "name": "@arb/engine",
+                "message": "Violates the D3 package layers (docs/architecture.md). Lower layers must not depend on higher ones. The engine is pure: no @arb/db."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "tools/**",
+        "scripts/**",
+        "packages/*/scripts/**",
+        "contracts/scripts/**",
+        "**/*.test.ts",
+        "**/*.test.tsx"
+      ],
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    },
+    {
+      "files": ["contracts/test/**/*.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
+    },
+    {
+      "files": ["apps/api/**"],
+      "rules": {
+        "oxc/no-async-endpoint-handlers": "off"
+      }
+    }
+  ]
+}

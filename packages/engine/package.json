@@ -1,0 +1,30 @@
+{
+  "name": "@arb/engine",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests --exclude 'test/fork/**'",
+    "test:fork": "vitest run test/fork",
+    "bench": "vitest run src/bench.test.ts"
+  },
+  "dependencies": {
+    "@arb/amm-math": "workspace:*",
+    "@arb/config": "workspace:*",
+    "@arb/contracts-sdk": "workspace:*",
+    "@arb/dex-adapters": "workspace:*",
+    "@arb/shared": "workspace:*",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@arb/chain": "workspace:*",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "@arb/e2e",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "chain": "tsx src/chain.ts",
+    "registry": "tsx src/print-registry.ts",
+    "test:e2e": "playwright test",
+    "load": "tsx src/load.ts",
+    "drills": "tsx src/drills.ts",
+    "market": "tsx src/market.ts"
+  },
+  "dependencies": {
+    "@arb/config": "workspace:*",
+    "@arb/contracts-sdk": "workspace:*",
+    "@arb/db": "workspace:*",
+    "@arb/execution": "workspace:*",
+    "ioredis": "^6.1.1",
+    "pg": "^8",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8",
+    "tsx": "^4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

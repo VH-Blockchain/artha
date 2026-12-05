@@ -1,0 +1,44 @@
+{
+  "name": "@arb/contracts",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "forge:build": "forge build",
+    "test": "forge test",
+    "clean": "hardhat clean && forge clean",
+    "fmt": "forge fmt",
+    "fmt:check": "forge fmt --check",
+    "export-abis": "node --experimental-strip-types scripts/export-abis.ts",
+    "test:hardhat": "hardhat test nodejs",
+    "test:fork": "forge test --isolate --match-path \"test-foundry/fork/*\" -vv",
+    "coverage": "forge coverage --report summary --no-match-coverage \"(test/|test-foundry/|probes/)\"",
+    "gas": "forge snapshot --match-contract \"ExecutorUnit|Security\"",
+    "gas:check": "forge snapshot --check --tolerance 2 --match-contract \"ExecutorUnit|Security\"",
+    "lint:sol": "solhint \"src/**/*.sol\"",
+    "slither": "slither . --config-file slither.config.json",
+    "deploy:local": "hardhat run scripts/deploy/local.ts --network localhost",
+    "coverage:check": "bash scripts/check-coverage.sh",
+    "typecheck": "hardhat build --quiet && tsc --noEmit -p tsconfig.json",
+    "deploy:mainnet": "tsx scripts/deploy/mainnet.ts"
+  },
+  "dependencies": {
+    "@arb/config": "workspace:*",
+    "@openzeppelin/contracts": "^5.6.1"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-network-helpers": "^3",
+    "@nomicfoundation/hardhat-node-test-runner": "^3",
+    "@nomicfoundation/hardhat-viem": "^3",
+    "@nomicfoundation/hardhat-viem-assertions": "^3",
+    "@types/node": "^26.6.11",
+    "forge-std": "github:foundry-rs/forge-std#v1.11.0",
+    "hardhat": "^3.24.0",
+    "solhint": "^6.2.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "viem": "^2.58.10"
+  }
+}

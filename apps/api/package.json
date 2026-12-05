@@ -1,0 +1,51 @@
+{
+  "name": "@arb/api",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@arb/chain": "workspace:*",
+    "@arb/config": "workspace:*",
+    "@arb/contracts-sdk": "workspace:*",
+    "@arb/db": "workspace:*",
+    "@arb/dex-adapters": "workspace:*",
+    "@arb/engine": "workspace:*",
+    "@arb/execution": "workspace:*",
+    "@arb/shared": "workspace:*",
+    "@fastify/cookie": "^11",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13",
+    "@fastify/rate-limit": "^11",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
+    "@fastify/websocket": "^11",
+    "@opentelemetry/api": "~1.10.0",
+    "@opentelemetry/core": "^2",
+    "@opentelemetry/exporter-trace-otlp-http": "~0.302.0",
+    "@opentelemetry/resources": "^2",
+    "@opentelemetry/sdk-trace-node": "^2",
+    "bullmq": "^6.7.12",
+    "fastify": "^5.12.8",
+    "fastify-type-provider-zod": "^7",
+    "ioredis": "^6.1.1",
+    "jose": "^6",
+    "viem": "^2.58.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "pino-pretty": "^13.2.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.1"
+  }
+}
