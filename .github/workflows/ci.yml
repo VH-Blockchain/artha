@@ -178,7 +178,7 @@ jobs:
         run: pnpm --filter @arb/e2e test:e2e
       - name: Upload logs and traces
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-artifacts
           path: |
