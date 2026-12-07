@@ -36,7 +36,7 @@ import {
   spotPriceOf,
 } from "@arb/dex-adapters";
 import { buildApp } from "./app";
-import { publishEvent, notify } from "@arb/execution";
+import { executionJobId, publishEvent, notify } from "@arb/execution";
 import type { ChainAccess } from "@arb/execution";
 
 const DB_URL = process.env["DATABASE_URL"];
@@ -692,9 +692,9 @@ describe.skipIf(!DB_URL || !REDIS_URL)("API integration (Postgres + Redis)", () 
         payload: body,
       });
       expect(ok.statusCode, ok.body).toBe(202);
-      expect(ok.json()).toEqual({ kind: "queued", jobId: `${oppId}:${st.id}` });
+      expect(ok.json()).toEqual({ kind: "queued", jobId: executionJobId(oppId, st.id) });
       expect(queued.at(-1)).toMatchObject({
-        jobId: `${oppId}:${st.id}`,
+        jobId: executionJobId(oppId, st.id),
         data: { opportunityId: oppId, strategyId: st.id },
       });
       const user = await app.inject({

@@ -14,7 +14,7 @@ export const QueueName = {
   PRICE_MONITOR: "price-monitor",
   /** Per chain, after each price-monitor refresh: find and price opportunities (P3.15). */
   ENGINE: "engine",
-  /** Automated execution jobs, enqueued by the API (jobId = opportunityId:strategyId) (P5.15). */
+  /** Automated execution jobs, enqueued by the API (jobId = executionJobId(opportunityId, strategyId)) (P5.15). */
   EXECUTION: "execution",
   /** Per chain, every few seconds: resolve PENDING transactions from receipts (P5.16). */
   TX_TRACKER: "tx-tracker",

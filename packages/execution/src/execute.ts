@@ -33,6 +33,13 @@ export interface ExecutionJob {
   maxSlippageBps: number;
 }
 
+/**
+ * Idempotent BullMQ job id for one (opportunity, strategy) pair. BullMQ refuses a custom id that contains
+ * `:` (its key separator) unless it has exactly three parts, so the two ids are joined with `_`.
+ */
+export const executionJobId = (opportunityId: string, strategyId: string): string =>
+  `exec_${opportunityId}_${strategyId}`;
+
 export interface ExecutionDeps {
   db: Db;
   redis: Redis;

@@ -7,7 +7,7 @@ import { ExecuteRequestSchema, SimulationResultSchema, TradeSchema, TxRequestSch
 import { principalOf, requireAuth } from "../auth/principal";
 import { type AppDeps, needDb } from "../context";
 import { AppError, conflict, jsonSafe, notFound, unavailable } from "../errors";
-import { GLOBAL_KILL_SWITCH_KEY, getKillSwitch, userKillSwitchKey } from "@arb/execution";
+import { executionJobId, GLOBAL_KILL_SWITCH_KEY, getKillSwitch, userKillSwitchKey } from "@arb/execution";
 import { precheck } from "../services/precheck";
 import { simulateOpportunity } from "@arb/execution";
 
@@ -15,7 +15,7 @@ import { simulateOpportunity } from "@arb/execution";
  * POST /arbitrage/execute (P5.7).
  *  - MANUAL / SEMI_AUTO: simulate at the latest block, record a PENDING_SIGNATURE trade and return the unsigned
  *    tx. The backend never signs for users (golden rule 6); the wallet signs and the FE attaches the hash.
- *  - AUTOMATED: static limit checks, then an idempotent job (jobId = opportunityId:strategyId) for the
+ *  - AUTOMATED: static limit checks, then an idempotent job (jobId = executionJobId(opportunityId, strategyId)) for the
  *    execution worker, which re-checks everything at the latest block (P5.14–P5.15).
  */
 export const executeRoutes: FastifyPluginAsync<{ deps: AppDeps }> = async (base, { deps }) => {
@@ -70,7 +70,7 @@ export const executeRoutes: FastifyPluginAsync<{ deps: AppDeps }> = async (base,
         });
         if (failure) throw conflict(`RISK_${failure}`, `strategy limits refuse this opportunity: ${failure}`);
         if (!deps.executionQueue) throw unavailable("QUEUE_UNAVAILABLE", "execution queue is not configured");
-        const jobId = `${b.opportunityId}:${strategy.id}`;
+        const jobId = executionJobId(b.opportunityId, strategy.id);
         await deps.executionQueue.add(
           "execute",
           {
