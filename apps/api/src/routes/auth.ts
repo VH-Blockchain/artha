@@ -66,6 +66,7 @@ export const authRoutes: FastifyPluginAsync<{ deps: AppDeps }> = async (base, { 
         ({ address } = await verifySiwe(deps.redis, req.body.message, signature, {
           domain: deps.env.SIWE_DOMAIN,
           uri: deps.env.SIWE_URI,
+          loopbackAliases: deps.env.APP_ENV === "development" || deps.env.APP_ENV === "test",
           supportedChainIds: new Set(networks.keys()),
           contractVerifier: async (chainId, a) => {
             const chain = deps.chains(chainId);

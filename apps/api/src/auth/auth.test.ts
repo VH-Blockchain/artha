@@ -131,6 +131,45 @@ describe("SIWE", () => {
     );
   });
 
+  describe("loopback aliases (dev dashboard opened as localhost or 127.0.0.1)", () => {
+    const dev = { domain: "127.0.0.1:5173", uri: "http://127.0.0.1:5173", supportedChainIds: new Set([1]) };
+    const signIn = async (domain: string, uri: string, o: typeof dev & { loopbackAliases?: boolean }) => {
+      const { redis } = memRedis();
+      const { nonce } = await issueNonce(redis);
+      const msg = message(nonce, { domain, uri });
+      return verifySiwe(redis, msg, await account.signMessage({ message: msg }), o);
+    };
+
+    it.each([
+      ["localhost:5173", "http://localhost:5173/"],
+      ["[::1]:5173", "http://[::1]:5173/"],
+      ["127.0.0.1:5173", "http://127.0.0.1:5173/"],
+    ])("accepts %s when enabled", async (domain, uri) => {
+      await expect(signIn(domain, uri, { ...dev, loopbackAliases: true })).resolves.toMatchObject({ chainId: 1 });
+    });
+
+    it("works the other way round (API configured for localhost, browser on 127.0.0.1)", async () => {
+      const o = { domain: "localhost:5173", uri: "http://localhost:5173", supportedChainIds: new Set([1]) };
+      await expect(
+        signIn("127.0.0.1:5173", "http://127.0.0.1:5173/", { ...o, loopbackAliases: true }),
+      ).resolves.toBeTruthy();
+    });
+
+    it.each([
+      ["WRONG_DOMAIN", "localhost:5174", "http://localhost:5173/"], // another port is another app
+      ["WRONG_DOMAIN", "evil.example.com", "http://127.0.0.1:5173/"],
+      ["WRONG_URI", "localhost:5173", "http://localhost:9999/"],
+    ] as const)("still rejects %s (%s)", async (reason, domain, uri) => {
+      await expect(signIn(domain, uri, { ...dev, loopbackAliases: true })).rejects.toThrow(new SiweError(reason));
+    });
+
+    it("is off by default (staging and production match the domain exactly)", async () => {
+      await expect(signIn("localhost:5173", "http://localhost:5173/", dev)).rejects.toThrow(
+        new SiweError("WRONG_DOMAIN"),
+      );
+    });
+  });
+
   it("rejects an unknown nonce, a signature by someone else, and garbage", async () => {
     const { redis } = memRedis();
     const msg = message("unissuednonce1");

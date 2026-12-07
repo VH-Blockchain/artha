@@ -45,7 +45,7 @@ pnpm --filter @arb/web build && pnpm --filter @arb/web preview
 | `VITE_API_URL` | API origin. Empty = same origin through the Vite proxy (also used to derive the WS URL) |
 | `VITE_WALLETCONNECT_PROJECT_ID` | Enables WalletConnect/Coinbase etc. in RainbowKit. Without it, browser (injected) wallets only |
 
-The API's `SIWE_DOMAIN`/`SIWE_URI` must match the host serving this app (defaults: `127.0.0.1:5173`).
+The API's `SIWE_DOMAIN`/`SIWE_URI` must match the host serving this app (defaults: `127.0.0.1:5173`). In development the API treats `localhost`, `127.0.0.1` and `[::1]` as the same host, so either name works.
 Local forks: set `EXECUTOR_FACTORY_<chainId>` on the API so `/networks` returns your deployed factory.
 
 ## Tests

@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const message = createSiweMessage({
         address,
         chainId,
-        domain: location.host, // must equal the API's SIWE_DOMAIN (default 127.0.0.1:5173, the Vite dev host)
+        domain: location.host, // must equal the API's SIWE_DOMAIN (default 127.0.0.1:5173; in development localhost/[::1] also match)
         uri: location.origin,
         nonce,
         version: "1",

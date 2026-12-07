@@ -65,7 +65,7 @@
 | `JWT_SECRET` | none (dev/test: random per process) | 5 | ✅ | HS256 key for access JWTs, ≥ 32 chars (`openssl rand -base64 48`). Required in staging/production. Never `VITE_*` |
 | `JWT_ACCESS_TTL_SECONDS` | `900` | 5 | | Access token lifetime (ADR-009: 15 min) |
 | `REFRESH_TTL_SECONDS` | `604800` | 5 | | Refresh cookie lifetime (rotated on every use) |
-| `SIWE_DOMAIN` | `127.0.0.1:5173` | 5 | | EIP-4361 domain the dashboard is served from; SIWE messages for other domains are refused |
+| `SIWE_DOMAIN` | `127.0.0.1:5173` | 5 | | EIP-4361 domain the dashboard is served from; SIWE messages for other domains are refused. In `development`/`test`, `localhost`, `127.0.0.1` and `[::1]` match each other (same port) |
 | `SIWE_URI` | `http://127.0.0.1:5173` | 5 | | Expected EIP-4361 URI origin |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | none | 5 | | OTLP/HTTP collector for request traces (e.g. `http://localhost:4318`); tracing off when empty |
 | `OPERATOR_KEY_SOURCE` | `kms` | 5 | | `kms` \| `env-dev-only`. `env-dev-only` is refused outside development/test (ADR-010) |

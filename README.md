@@ -50,9 +50,9 @@ pnpm dev                    # terminal 2: api :4000, worker, web :5173
 
 | URL | What |
 |---|---|
-| http://localhost:5173 | Dashboard (Overview shows live system status) |
-| http://localhost:4000/api/v1/health | Health JSON: Postgres, Redis, worker heartbeat, RPC (200 = ok, 503 = degraded) |
-| http://localhost:4000/docs | OpenAPI / Swagger UI |
+| http://127.0.0.1:5173 | Dashboard (Overview shows live system status) |
+| http://127.0.0.1:4000/api/v1/health | Health JSON: Postgres, Redis, worker heartbeat, RPC (200 = ok, 503 = degraded) |
+| http://127.0.0.1:4000/docs | OpenAPI / Swagger UI |
 
 Run a single app with `pnpm dev:api`, `pnpm dev:worker` or `pnpm dev:web`.
 
@@ -82,6 +82,7 @@ Docker, Compose and monitoring (`infra/`) are deferred to Phase 8.
 | Need an RPC key, WalletConnect ID, …? | [docs/setup/credentials.md](docs/setup/credentials.md), then `pnpm preflight --phase N` |
 | Health: `password authentication failed for user "arb"` | Run step 2, or point `DATABASE_URL` at an existing role |
 | Health: worker `no heartbeat` | Start the worker (`pnpm dev:worker`); check Redis |
+| Wallet sign-in fails with `SIWE_WRONG_DOMAIN` | Open the dashboard at the host in `SIWE_DOMAIN`. In development `localhost`, `127.0.0.1` and `[::1]` are interchangeable (same port); staging and production need an exact match |
 | `EADDRINUSE :4000` / `:5173` | Change `API_PORT` in `.env` (the Vite proxy follows it), or stop the other process |
 | Web tests fail with `reading 'bind'` | You're on Node 20. Run `nvm use` (Node 24) |
 # arbitrage
