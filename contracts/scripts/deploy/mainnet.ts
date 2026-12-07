@@ -331,7 +331,8 @@ if (env("RECORD") === "no") {
   );
   process.exit(0);
 }
-for (const f of writeDeployment(dep, { writeRegistry: true })) console.log(`  wrote ${f}`);
+// Record the intended owner (ADMIN_ADDRESS), not the deployer that held ownership only to set the defaults.
+for (const f of writeDeployment({ ...dep, admin }, { writeRegistry: true })) console.log(`  wrote ${f}`);
 const upper = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
 const lines = [
   "",
