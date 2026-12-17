@@ -5,7 +5,6 @@ import arbitrum from "../networks/42161.json" with { type: "json" };
 import base from "../networks/8453.json" with { type: "json" };
 import bsc from "../networks/56.json" with { type: "json" };
 import ethereum from "../networks/1.json" with { type: "json" };
-import local from "../networks/31337.json" with { type: "json" };
 import localDex from "../networks/31338.json" with { type: "json" };
 import optimism from "../networks/10.json" with { type: "json" };
 import polygon from "../networks/137.json" with { type: "json" };
@@ -153,7 +152,7 @@ export const networkSchema = z
 
 export type NetworkConfig = z.infer<typeof networkSchema>;
 
-const RAW: unknown[] = [ethereum, optimism, bsc, polygon, base, arbitrum, robinhood, sepolia, local, localDex];
+const RAW: unknown[] = [ethereum, optimism, bsc, polygon, base, arbitrum, robinhood, sepolia, localDex];
 
 function build(): ReadonlyMap<number, NetworkConfig> {
   const map = new Map<number, NetworkConfig>();

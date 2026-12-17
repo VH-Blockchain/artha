@@ -45,7 +45,6 @@
 |---|---|---|---|---|
 | `DATABASE_URL` | none | 1 | **yes** (password) | `postgresql://user:pass@host:5432/db`. Required in staging and production |
 | `REDIS_URL` | `redis://127.0.0.1:6379` | 1 | if it has a password | `redis://` or `rediss://` (TLS) |
-| `LOCAL_RPC_URL` | none | 1 | | Local anvil node (`pnpm anvil`). Shown in health as chainId 31337 |
 
 ### Chains and credentials
 
@@ -96,7 +95,7 @@ Anything prefixed `VITE_` is compiled into JavaScript that every visitor downloa
 | Where values come from | `.env` | test code / CI env | secret manager → env | secret manager → env |
 | Separate keys and databases | own | own (throwaway) | own | own |
 
-Tests never read your `.env` implicitly: they pass explicit values (`loadEnv({...}, { dotenv: false })`) or read `REDIS_URL` / `LOCAL_RPC_URL` from the process environment to opt into integration tests.
+Tests never read your `.env` implicitly: they pass explicit values (`loadEnv({...}, { dotenv: false })`) or read `REDIS_URL` from the process environment to opt into integration tests.
 
 ## 4. Planned variables (not read yet)
 

@@ -5,7 +5,7 @@
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**", "artifacts/**", "out/**"] },
     "typecheck": { "dependsOn": ["^typecheck"], "outputs": [] },
-    "test": { "outputs": [], "env": ["DATABASE_URL", "REDIS_URL", "LOCAL_RPC_URL"] },
+    "test": { "outputs": [], "env": ["DATABASE_URL", "REDIS_URL"] },
     "dev": {
       "cache": false,
       "persistent": true,

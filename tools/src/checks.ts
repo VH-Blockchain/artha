@@ -156,7 +156,6 @@ export const toolChecks: Check[] = [
     phase: 1,
     fix: "curl -L https://foundry.paradigm.xyz | bash && foundryup",
   }),
-  toolCheck({ id: "anvil", label: "Foundry · anvil", cmd: "anvil", min: "1.0", phase: 1, fix: "foundryup" }),
   toolCheck({ id: "cast", label: "Foundry · cast", cmd: "cast", min: "1.0", phase: 1, fix: "foundryup" }),
   toolCheck({
     id: "psql",
@@ -265,21 +264,6 @@ export const serviceChecks: Check[] = [
       return r.ok
         ? { kind: "ok", detail: `PONG · ${r.latencyMs} ms` }
         : { kind: "invalid", detail: r.error ?? "failed", fix: "sudo systemctl start redis-server" };
-    },
-  },
-  {
-    id: "anvil-node",
-    group: "services",
-    label: "Local chain (LOCAL_RPC_URL)",
-    phase: 1,
-    optional: true,
-    async run(ctx) {
-      const url = ctx.env.LOCAL_RPC_URL;
-      if (!url) return { kind: "missing", detail: "LOCAL_RPC_URL not set" };
-      const r = await probeRpc(url, 31337, 1_500);
-      return r.ok
-        ? { kind: "ok", detail: `chainId 31337 · block ${r.blockNumber}` }
-        : { kind: "missing", detail: `not running (${r.error})`, fix: "pnpm anvil" };
     },
   },
 ];

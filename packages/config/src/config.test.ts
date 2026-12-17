@@ -51,9 +51,9 @@ describe("env", () => {
 });
 
 describe("network registry", () => {
-  it("contains the target networks (incl. Robinhood Chain) plus sepolia and local", () => {
+  it("contains the target networks (incl. Robinhood Chain) plus sepolia and the local DEX fixture", () => {
     expect([...networks.keys()].toSorted((a, b) => a - b)).toEqual([
-      1, 10, 56, 137, 4663, 8453, 31337, 31338, 42161, 11155111,
+      1, 10, 56, 137, 4663, 8453, 31338, 42161, 11155111,
     ]);
   });
   it("has verified protocol entries only for Ethereum, Arbitrum, Base and Robinhood Chain (P1.4), plus the local DEX fixture", () => {

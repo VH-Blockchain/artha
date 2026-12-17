@@ -6,10 +6,7 @@ import { buildApp } from "./app";
 import { checkHealth, type HealthDeps } from "./health";
 
 /** Unit-level app tests: no Postgres/Redis (rate limiting off, a stub Redis that is never called). */
-const env = loadEnv(
-  { APP_ENV: "test", NODE_ENV: "test", DATABASE_URL: "postgresql://u:p@db/x", LOCAL_RPC_URL: "http://127.0.0.1:8545" },
-  { dotenv: false },
-);
+const env = loadEnv({ APP_ENV: "test", NODE_ENV: "test", DATABASE_URL: "postgresql://u:p@db/x" }, { dotenv: false });
 const up = { ok: true, latencyMs: 1 };
 const beat = JSON.stringify({ pid: 1, startedAt: "t", beatAt: "2026-01-01T00:00:00.000Z", queues: [] });
 const stubRedis = { status: "ready" } as unknown as Redis; // oxlint-disable-line typescript/no-unsafe-type-assertion -- never called in these tests
@@ -37,7 +34,7 @@ describe("GET /api/v1/health", () => {
     const body = res.json();
     expect(body.status).toBe("ok");
     expect(body.checks.worker).toMatchObject({ ok: true, pid: 1 });
-    expect(body.checks.rpc).toEqual([expect.objectContaining({ chainId: 31337, ok: true, blockNumber: "123" })]);
+    expect(body.checks.rpc).toEqual([]);
     expect(res.headers["x-request-id"]).toBeTruthy();
   });
 
@@ -50,7 +47,7 @@ describe("GET /api/v1/health", () => {
 
   it("probes every chain with RPC_URLS_<chainId>, local fixture chains included (P7.6)", async () => {
     const report = await checkHealth(env, deps(), Date.now(), { RPC_URLS_31338: "http://127.0.0.1:8546" });
-    expect(report.checks.rpc.map((r) => r.chainId).toSorted((a, b) => a - b)).toEqual([31337, 31338]);
+    expect(report.checks.rpc.map((r) => r.chainId).toSorted((a, b) => a - b)).toEqual([31338]);
   });
 
   it("reports a missing worker heartbeat", async () => {

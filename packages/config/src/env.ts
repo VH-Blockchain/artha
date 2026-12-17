@@ -61,7 +61,6 @@ export const envSchema = z
       .string()
       .regex(/^rediss?:\/\//, "must be a redis:// URL")
       .default("redis://127.0.0.1:6379"),
-    LOCAL_RPC_URL: optionalHttpUrl,
 
     // ---- Auth (ADR-009, P5.1). JWT_SECRET is a server secret: never a VITE_* variable.
     JWT_SECRET: z

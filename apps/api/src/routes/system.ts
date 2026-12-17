@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { Env } from "@arb/config";
-import { executorFactoryFor, networks } from "@arb/config";
+import { executorFactoryFor, networks, rpcUrlsFor } from "@arb/config";
 import { NetworkSchema } from "@arb/shared";
 import { z } from "zod";
 import { privateKeyToAccount } from "viem/accounts";
@@ -37,22 +37,25 @@ export const systemRoutes: FastifyPluginAsync<SystemRoutesOpts> = async (app, { 
       },
     },
     async () => ({
-      items: [...networks.values()].map((n) => ({
-        chainId: n.chainId,
-        key: n.key,
-        name: n.name,
-        nativeToken: n.nativeToken.symbol,
-        isTestnet: n.isTestnet,
-        isLocal: n.isLocal,
-        verified: n.verified,
-        dexCount: n.dexes.length,
-        flashLoanProviders: n.flashLoanProviders.map((f) => f.key),
-        explorerUrl: n.explorerUrl,
-        blockTimeMs: n.blockTimeMs,
-        wrappedNative: n.wrappedNative,
-        executorFactory: executorFactoryFor(n.chainId) ?? null,
-        operatorAddress,
-      })),
+      // Local fixture chains (E2E) are listed only when RPC_URLS_<chainId> points at one.
+      items: [...networks.values()]
+        .filter((n) => !n.isLocal || rpcUrlsFor(n.chainId).length > 0)
+        .map((n) => ({
+          chainId: n.chainId,
+          key: n.key,
+          name: n.name,
+          nativeToken: n.nativeToken.symbol,
+          isTestnet: n.isTestnet,
+          isLocal: n.isLocal,
+          verified: n.verified,
+          dexCount: n.dexes.length,
+          flashLoanProviders: n.flashLoanProviders.map((f) => f.key),
+          explorerUrl: n.explorerUrl,
+          blockTimeMs: n.blockTimeMs,
+          wrappedNative: n.wrappedNative,
+          executorFactory: executorFactoryFor(n.chainId) ?? null,
+          operatorAddress,
+        })),
     }),
   );
 };

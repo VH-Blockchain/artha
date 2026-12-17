@@ -63,16 +63,13 @@ function isHeartbeat(v: unknown): v is WorkerHeartbeat {
   );
 }
 
-/** One endpoint per configured chain (first URL = primary), plus the local anvil node if set. */
+/** One endpoint per configured chain (first URL = primary). */
 function rpcTargets(env: Env, source: NodeJS.ProcessEnv): Array<{ chainId: number; network: string; url: string }> {
   const targets: Array<{ chainId: number; network: string; url: string }> = [];
-  // Every chain with RPC_URLS_<chainId> (local fixture chains included), plus LOCAL_RPC_URL for 31337.
+  // Every chain with RPC_URLS_<chainId> (local fixture chains included).
   for (const n of networks.values()) {
     const primary = rpcUrlsFor(n.chainId, source)[0];
     if (primary) targets.push({ chainId: n.chainId, network: n.name, url: primary });
-  }
-  if (env.LOCAL_RPC_URL && !targets.some((t) => t.chainId === 31337)) {
-    targets.push({ chainId: 31337, network: "Local (anvil)", url: env.LOCAL_RPC_URL });
   }
   return targets;
 }

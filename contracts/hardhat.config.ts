@@ -19,7 +19,7 @@ export default defineConfig({
     tests: { solidity: "./test-foundry", nodejs: "./test" },
   },
   networks: {
-    // `pnpm anvil` at the repo root (plain or --fork-url). No keys here: golden rule 4.
+    // A local test node (e.g. Foundry's, plain or --fork-url) for scripts/deploy/local.ts. No keys here: golden rule 4.
     localhost: { type: "http", chainType: "l1", url: process.env["LOCAL_RPC_URL"] ?? "http://127.0.0.1:8545" },
   },
 });

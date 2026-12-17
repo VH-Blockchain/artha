@@ -44,14 +44,13 @@ Schema changes and database commands: [packages/db/README.md](packages/db/README
 ### 4. Run
 
 ```bash
-pnpm anvil                  # terminal 1: local chain on :8545 (optional; enables the RPC check)
-pnpm dev                    # terminal 2: api :4000, worker, web :5173
+pnpm dev                    # api :4000, worker, web :5173
 ```
 
 | URL | What |
 |---|---|
 | http://127.0.0.1:5173 | Dashboard (Overview shows live system status) |
-| http://127.0.0.1:4000/api/v1/health | Health JSON: Postgres, Redis, worker heartbeat, RPC (200 = ok, 503 = degraded) |
+| http://127.0.0.1:4000/api/v1/health | Health JSON: Postgres, Redis, worker heartbeat, RPC per configured chain (200 = ok, 503 = degraded) |
 | http://127.0.0.1:4000/docs | OpenAPI / Swagger UI |
 
 Run a single app with `pnpm dev:api`, `pnpm dev:worker` or `pnpm dev:web`.
@@ -66,7 +65,7 @@ pnpm contracts:build        # hardhat build   (or: cd contracts && forge build)
 pnpm registry:verify        # prove network-registry addresses on-chain (needs RPC_URLS_<id> or --rpc)
 ```
 
-Tests that need real services run automatically when available: Redis (`REDIS_URL`) and `anvil`. Otherwise they are skipped.
+Tests that need real services run automatically when available: Postgres (`DATABASE_URL`), Redis (`REDIS_URL`), and Foundry's local test chain for the contract, fork and E2E suites. Otherwise they are skipped.
 
 Commits go through git hooks (lint-staged, golden rules, commitlint). See [CONTRIBUTING.md §2](CONTRIBUTING.md#2-task-ids-and-commits).
 

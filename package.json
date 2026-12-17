@@ -20,7 +20,6 @@
     "format": "prettier --write . && pnpm --filter @arb/contracts fmt",
     "format:check": "prettier --check . && pnpm --filter @arb/contracts fmt:check",
     "contracts:build": "pnpm --filter @arb/contracts build",
-    "anvil": "anvil --port 8545",
     "preflight": "pnpm --silent --filter @arb/tools run preflight",
     "check:rules": "./scripts/check-golden-rules.sh",
     "diagrams": "./scripts/render-diagrams.sh",

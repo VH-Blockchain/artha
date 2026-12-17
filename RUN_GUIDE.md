@@ -78,8 +78,8 @@ Rules the app enforces at startup (it refuses to start otherwise): `JWT_SECRET` 
 `OPERATOR_PRIVATE_KEY` is not allowed. Never put a secret in a `VITE_*` variable: those are baked into the public
 browser bundle. Full reference: `docs/setup/environment.md`.
 
-Optional check: `pnpm preflight`. It also checks local-dev tools, so on a server the Foundry/anvil and
-"Local chain" lines will fail and can be ignored; Postgres, Redis, RPC and env lines must pass.
+Optional check: `pnpm preflight`. It also checks local-dev tools, so on a server the Foundry lines will
+fail and can be ignored; Postgres, Redis, RPC and env lines must pass.
 
 ## 4. Database
 
