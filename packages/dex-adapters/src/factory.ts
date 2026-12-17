@@ -7,7 +7,7 @@ import type { FactoryRef } from "./validation";
 import type { IDexAdapter } from "./types";
 
 /** Symbols treated as $1 anchors by derivePrices (display/filters only). */
-export const STABLE_SYMBOLS: ReadonlySet<string> = new Set(["USDC", "USDT", "DAI", "USDC.e", "USDbC"]);
+export const STABLE_SYMBOLS: ReadonlySet<string> = new Set(["USDC", "USDT", "USD₮0", "DAI", "USDC.e", "USDbC", "USDG"]);
 
 export function stableTokens(net: NetworkConfig): Address[] {
   return net.tokens.filter((t) => STABLE_SYMBOLS.has(t.symbol)).map((t) => t.address);

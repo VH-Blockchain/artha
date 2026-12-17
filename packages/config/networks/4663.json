@@ -40,6 +40,20 @@
       "decimals": 18,
       "allowlisted": true,
       "source": "https://robinhoodchain.blockscout.com/address/0x89e5DB8B5aA49aA85AC63f691524311AEB649eba?tab=read_contract"
+    },
+    {
+      "symbol": "USDG",
+      "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "decimals": 6,
+      "allowlisted": true,
+      "source": "https://robinhoodchain.blockscout.com/token/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+    },
+    {
+      "symbol": "VIRTUAL",
+      "address": "0xc6911796042b15d7Fa4F6CDe69e245DdCd3d9c31",
+      "decimals": 18,
+      "allowlisted": true,
+      "source": "https://robinhoodchain.blockscout.com/token/0xc6911796042b15d7Fa4F6CDe69e245DdCd3d9c31"
     }
   ]
 }

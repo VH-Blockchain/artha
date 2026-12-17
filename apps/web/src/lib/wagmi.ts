@@ -2,7 +2,7 @@ import { connectorsForWallets, getDefaultConfig } from "@rainbow-me/rainbowkit";
 import { injectedWallet } from "@rainbow-me/rainbowkit/wallets";
 import { type Chain, defineChain } from "viem";
 import { http, createConfig, type Transport } from "wagmi";
-import { arbitrum, base, bsc, mainnet, optimism, polygon, sepolia } from "wagmi/chains";
+import { arbitrum } from "wagmi/chains";
 import { loadSettings } from "./settings";
 
 /**
@@ -38,18 +38,11 @@ export const robinhood = defineChain({
   iconBackground: "#0b2b12",
 });
 
-/** Arbitrum One first: it is the default network (the one the wallet is asked for at connect time). */
-export const CHAINS: readonly [Chain, ...Chain[]] = [
-  arbitrum,
-  robinhood,
-  mainnet,
-  base,
-  optimism,
-  polygon,
-  bsc,
-  sepolia,
-  ...(localDexRpc ? [localDex] : []),
-];
+/**
+ * The networks Artha runs on. Arbitrum One first: it is the default network (the one the wallet is asked for at
+ * connect time).
+ */
+export const CHAINS: readonly [Chain, ...Chain[]] = [arbitrum, robinhood, ...(localDexRpc ? [localDex] : [])];
 
 function transports(): Record<number, Transport> {
   const custom = loadSettings().customRpc;

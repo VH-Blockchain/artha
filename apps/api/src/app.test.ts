@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import type { Redis } from "ioredis";
 import { loadEnv } from "@arb/config";
@@ -59,10 +59,19 @@ describe("GET /api/v1/health", () => {
 });
 
 describe("app shell", () => {
-  it("lists networks", async () => {
-    app = await build();
-    const body = (await app.inject({ method: "GET", url: "/api/v1/networks" })).json();
-    expect(body.items.map((n: { chainId: number }) => n.chainId)).toContain(42161);
+  it("lists only the networks with an RPC configured", async () => {
+    vi.stubEnv("RPC_URLS_42161", "https://arb.example");
+    vi.stubEnv("RPC_URLS_4663", "https://rh.example");
+    vi.stubEnv("RPC_URLS_1", "");
+    try {
+      app = await build();
+      const body = (await app.inject({ method: "GET", url: "/api/v1/networks" })).json();
+      expect(body.items.map((n: { chainId: number }) => n.chainId).toSorted((a: number, b: number) => a - b)).toEqual([
+        4663, 42161,
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("serves OpenAPI with every §16 route", async () => {

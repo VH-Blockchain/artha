@@ -32,14 +32,15 @@ export const systemRoutes: FastifyPluginAsync<SystemRoutesOpts> = async (app, { 
     {
       schema: {
         tags: ["reference"],
-        summary: "Supported networks from the registry (+ our deployments and the operator address)",
+        summary: "Networks the platform runs on (verified, RPC configured) + our deployments and the operator address",
         response: { 200: z.object({ items: z.array(NetworkSchema) }) },
       },
     },
     async () => ({
-      // Local fixture chains (E2E) are listed only when RPC_URLS_<chainId> points at one.
+      // Only the chains the platform runs on: verified (or a local E2E fixture) with RPC_URLS_<chainId> set,
+      // the same rule the worker uses to pick the chains it scans.
       items: [...networks.values()]
-        .filter((n) => !n.isLocal || rpcUrlsFor(n.chainId).length > 0)
+        .filter((n) => (n.verified || n.isLocal) && rpcUrlsFor(n.chainId).length > 0)
         .map((n) => ({
           chainId: n.chainId,
           key: n.key,
