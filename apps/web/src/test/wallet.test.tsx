@@ -25,7 +25,7 @@ describe("wallet (P6.4, wagmi mock connector)", () => {
     await connect(config, { connector: config.connectors[0]!, chainId: sepolia.id });
     renderApp("/", { config });
     expect(await screen.findByText(/Unsupported network/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Switch to Ethereum" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Switch to / }));
     await waitFor(() => expect(screen.queryByText(/Unsupported network/)).toBeNull());
   });
 

@@ -81,5 +81,18 @@
       "source": "https://developers.circle.com/stablecoins/usdc-contract-addresses"
     }
   ],
-  "deployments": {}
+  "deployments": {
+    "executorFactory": "0x82292F1a7Afadc0Ad03215b12FEe155F9e16DA74",
+    "implementation": "0x36DEe15b3E338f6eDF9A40F8b48879b393FE4dBf",
+    "adapters": {
+      "uniswap-v2": "0x134DbcFaD1d155b8e3F760e870b14dD335def1e9",
+      "sushiswap-v2": "0x22660C7eeb9640Bc531426248FC1512A06e09d63",
+      "uniswap-v3": "0xf9a5d018C546c473C129754c7a291e6153f103E0"
+    },
+    "flashModules": {
+      "balancer-v2": "0x9d7f44d09E0647db7179a7B39463fCaAB5D58ACb",
+      "aave-v3": "0xc131CbDf25Bc7384415aA740A97024F42192089c"
+    },
+    "deployedAtBlock": 534148771
+  }
 }

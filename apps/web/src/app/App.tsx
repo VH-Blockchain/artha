@@ -8,7 +8,8 @@ import { ToastProvider } from "../components/ui/overlay";
 import { LiveProvider } from "../hooks/live";
 import { AuthProvider } from "../lib/auth";
 import type { WsClient } from "../lib/ws";
-import { robinhood, wagmiConfig } from "../lib/wagmi";
+import { arbitrum } from "wagmi/chains";
+import { wagmiConfig } from "../lib/wagmi";
 import { AnalyticsPage } from "../pages/AnalyticsPage";
 import { HistoryPage } from "../pages/HistoryPage";
 import { OpportunitiesPage } from "../pages/OpportunitiesPage";
@@ -66,7 +67,7 @@ export function App({ initialPath, config, ws }: { initialPath?: string; config?
   return (
     <WagmiProvider config={config ?? wagmiConfig}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider theme={WALLET_THEME} initialChain={robinhood}>
+        <RainbowKitProvider theme={WALLET_THEME} initialChain={arbitrum}>
           <AuthProvider>
             <LiveProvider {...(ws ? { client: ws } : {})}>
               <ToastProvider>

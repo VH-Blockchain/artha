@@ -1,6 +1,6 @@
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { getAddress } from "viem";
-import { useAccount, useChainId, useSwitchChain } from "wagmi";
+import { useAccount, useChainId, useConfig, useSwitchChain } from "wagmi";
 import { useNetworks } from "../../hooks/queries";
 import { useLive } from "../../hooks/live";
 import { useAuth } from "../../lib/auth";
@@ -12,6 +12,8 @@ export function WalletBar() {
   const { isConnected } = useAccount();
   const chainId = useChainId();
   const { switchChain, isPending: switching } = useSwitchChain();
+  // The app's default network: the first configured chain (Arbitrum One, lib/wagmi.ts CHAINS).
+  const home = useConfig().chains[0];
   const networks = useNetworks();
   const { session, signIn, signOut, signingIn, error } = useAuth();
   const { status } = useLive();
@@ -35,8 +37,8 @@ export function WalletBar() {
           className="flex items-center gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-1.5 text-sm text-warn"
         >
           Unsupported network.
-          <Button variant="secondary" disabled={switching} onClick={() => switchChain({ chainId: 1 })}>
-            Switch to Ethereum
+          <Button variant="secondary" disabled={switching} onClick={() => switchChain({ chainId: home.id })}>
+            Switch to {home.name}
           </Button>
         </div>
       )}
